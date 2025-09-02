@@ -1,0 +1,11 @@
+weds_features.seating:
+  path: '/weds/{user}/feature/seating'
+  defaults:
+    _controller: '\Drupal\weds_features\Controller\WedsFeaturesController::contentSeating'
+    item: 'account'
+  options:
+    parameters:
+      user:
+        type: entity:user
+  requirements:
+    _permission: 'access content'

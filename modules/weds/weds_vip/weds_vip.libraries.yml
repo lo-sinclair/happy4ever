@@ -1,0 +1,13 @@
+weds_vip:
+  version: 1.x
+  css:
+    base:
+      css/weds-vip.css: {}
+
+weds-vip-checkout:
+  version: 1.x
+  js:
+    js/weds-vip-checkout.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupalSettings

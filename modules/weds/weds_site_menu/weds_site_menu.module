@@ -1,0 +1,82 @@
+<?php
+use Drupal\weds_blocks\WedsBlocks;
+use Drupal\weds\Weds;
+use Drupal\weds_site_menu\WedsSiteMenu;
+
+/*
+ * Implementation of hook_preprocess_page()
+ */
+function weds_site_menu_preprocess_page(&$vars) {
+  if( Weds::is_wedding_site() ) {
+    $route_match = \Drupal::service('current_route_match');
+    //$user = $route_match->getParameter('user');
+    $uid = Weds::weds_user()->id();
+
+    $site_top_menu_list = WedsSiteMenu::get_menu_list($uid);
+
+    $site_top_menu_items = Array();
+    foreach ($site_top_menu_list as $i=>$item) {
+      $site_top_menu_items[]['#markup'] = '<a href="'.$item['href'].'">'.$item['title'].'</a>';
+    }
+
+  
+
+    $vars['site_top_menu_list'] = $site_top_menu_list;
+    $vars['site_top_menu_items'] = $site_top_menu_items;
+
+    $block = \Drupal\block\Entity\Block::load('dropdownlogin');
+    if(!empty($block)) {
+      $block_content = \Drupal::entityTypeManager()->getViewBuilder('block')->view($block);
+      $render = \Drupal::service('renderer')->renderRoot($block_content);
+      $vars['dropdownlogin'] = $render;
+    }
+     
+    $vars['#attached']['library'][] = 'weds_site_menu/weds-site-menu';
+  }
+
+
+  /*if( weds_is_wedding_site()) {
+    $uid = arg(1);
+    $site_top_menu_list = weds_site_menu_get_menu_list($uid);
+    $vars['weds_site_top_menu'] = theme('weds_site_top_menu', array('site_top_menu_list' => $site_top_menu_list));
+    $vars['site_top_menu_list'] = $site_top_menu_list;
+    
+
+    $site_top_menu_items = Array();
+    foreach ($site_top_menu_list as $item) {
+      $site_top_menu_items[] = '<a href="'.$item['href'].'">'.$item['title'].'</a>';
+    }
+
+    if(module_exists('drop_down_login')){}
+
+    $block = module_invoke('drop_down_login', 'block_view', 'drop_down_login');
+    $site_top_menu_items[] = render($block);
+
+    $vars['site_top_menu_items'] = $site_top_menu_items;
+
+    drupal_add_css(drupal_get_path('module', 'weds_site_menu') . '/weds-site-menu.css', array('group' => CSS_THEME) );
+    
+  }*/
+}
+
+
+/**
+ * Implements hook_form_alter().
+ */
+function weds_site_menu_form_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id) {
+  if ($form_id == 'user_login_form') {
+    if( Weds::is_wedding_site() ) {
+      $form['name']['#title'] = 'E-mail';
+    }
+  }
+}
+
+
+/*function weds_site_menu_theme() {
+  return array(
+    'weds_site_top_menu' => array(      
+      'template' => 'weds-site-top-menu',
+      'variables' => array('site_top_menu_list' => NULL), 
+    ),
+  );
+}*/

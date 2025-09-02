@@ -1,0 +1,21 @@
+<form{{ attributes }}>
+	{{ form.form_build_id }}
+	{{ form.form_token }}
+	{{ form.form_id }}
+	<h3 class="form_subtitle">Выберите событие</h3>
+	<div class="form_rsvp">
+	  {{ form.event_select }}
+	</div>
+	<h3 class="form_subtitle">Информация о госте</h3>
+	<div class="form_row">
+	<label>Ваше имя:</label>
+	{{ form.guest_name }}
+	</div>
+	<div class="form_row">
+	<label>Сообщение:</label>
+	{{ form.guest_message }}
+	</div>
+	<div class="form_row">
+	{{ form.actions.submit }}
+	</div>
+</form>

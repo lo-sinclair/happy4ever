@@ -1,0 +1,43 @@
+core: 8.x
+type: theme
+base theme: bootstrap
+
+name: 'Mukam'
+description: 'Uses the Bootstrap framework LESS source files and must be compiled (not for beginners).'
+package: 'Bootstrap'
+
+regions:
+  navigation: 'Navigation'
+  header: 'Top Bar'
+  highlighted: 'Highlighted'
+  help: 'Help'
+  top_header: 'Top Header'
+  secondary_nav: 'Secondary Nav'
+  content: 'Content'
+  front_content: 'Front Content'
+  sidebar_first: 'Primary'
+  sidebar_second: 'Secondary'
+  content_top: 'Content Top'
+  content_top_2: 'Content Top 2'
+  content_left: 'Content Left'
+  content_right: 'Content Right'
+  content_left5: 'Content Left md5'
+  content_right7: 'Content Right md7'
+  content_bottom: 'Content botton'
+  content_bottom2: 'Content botton 2'
+  sidebar_first: 'Primary'
+  footer_facts_1: 'Footer Facts 1'
+  footer_facts_2: 'Footer Facts 2'
+  footer_facts_3: 'Footer Facts 3'
+  footer_facts_4: 'Footer Facts 4'
+  footer: 'Footer'
+  footer_bottom: 'Footer Bottom'
+  page_top: 'Page top'
+  page_bottom: 'Page bottom'
+
+libraries-extend:
+  bootstrap/framework:
+    - mukam/framework
+
+# libraries-override:
+#   core/jquery: mukam/jquery-custom

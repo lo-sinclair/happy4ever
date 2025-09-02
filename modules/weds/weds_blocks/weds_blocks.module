@@ -1,0 +1,111 @@
+<?php
+use Drupal\weds_blocks\WedsBlocks;
+use Drupal\weds\Weds;
+use \Drupal\Core\Form\FormStateInterface;
+use \Drupal\weds_vip\WedsVip; //!!
+
+/**
+ * Implements hook_theme().
+ */
+function weds_blocks_theme() {
+  $blocks_data = WedsBlocks::weds_blocks_data();
+  
+  $blocks_themes = array();
+  foreach ($blocks_data as $block_name => $block_data){
+    if(isset($blocks_themes[$block_name]['variables']))
+    $blocks_themes[$block_name]['variables'] = [];
+    
+    foreach($block_data['fields'] as $field_name){
+      $vars[str_replace('field_', '', $field_name)] = NULL;
+    }
+    foreach( $block_data['variables'] as $var_name){
+      $vars[$var_name] = NULL;
+    }
+    $vars['theme_settings'] = NULL;
+
+    $vars['map'] = NULL;
+    $blocks_themes[$block_name]['variables'] = $vars;
+    $blocks_themes[$block_name]['template'] = 'block--' . str_replace(['_block', '_'], ['', '-'], $block_name);
+
+    //ksm($vars);
+  }
+
+  $blocks_themes['weds_rsvp_mail'] = [
+    'variables' => ['values' => NULL],
+    'template' => 'weds-rsvp-mail',
+  ];
+
+  $blocks_themes['weds_rsvp1_form'] = [
+    'render element' => 'form',
+  ];
+  $blocks_themes['weds_rsvp2_form'] = [
+    'render element' => 'form',
+  ];
+
+
+  return $blocks_themes;
+}
+
+
+/*
+ * Implementation of hook_preprocess_page()
+ */
+function weds_blocks_preprocess_page(&$vars) {
+  if( Weds::is_wedding_site() ) {
+    $regions = WedsBlocks::get_weds_regions();
+    $user = Weds::weds_user();
+    
+    $empty_blocks = WedsBlocks::get_empty_blocks();
+    $disabled_blocks = WedsBlocks::get_disabled_blocks($user->id());
+
+    $vip_blocks = [];
+    if(!in_array('vip', $user->getRoles())){
+      $vip_blocks = WedsVip::get_vip_blocks();
+    }
+
+    $blocks_unvailable = array_unique( array_merge($empty_blocks, $disabled_blocks, $vip_blocks) );
+
+    foreach($blocks_unvailable as $block_name){
+      $region = str_replace('_block', '', $block_name);
+      $vars['page'][$region] = false;
+    }
+
+  }
+}
+
+
+function weds_blocks_form_weds_edit_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+
+  $edit_item = $form_state->get('edit_item');
+
+  $block_name = $edit_item . '_block';
+  
+  $route_match = \Drupal::service('current_route_match');
+  $uid = $route_match->getParameter('user')->Id();
+
+  $desabled = WedsBlocks::get_block_status($uid, $block_name);
+    if($edit_item !== 'account' && $edit_item !== 'weds_site') {
+      $form['block_desabled'] = array(
+      '#type' => 'checkbox',
+      '#title' => 'Скрыть этот блок',
+      '#default_value' => $desabled,
+      '#weight' => 120,
+    );
+
+    $form['actions']['submit']['#submit'][]= 'weds_blocks_settings_submit';
+  }
+}
+
+function weds_blocks_settings_submit(array $form, FormStateInterface $form_state){
+  $block_name = $form_state->get('edit_item') . '_block';
+
+  $route_match = \Drupal::service('current_route_match');
+  $uid = $route_match->getParameter('user')->Id();
+  $desabled = (int)$form_state->getValue('block_desabled');
+  WedsBlocks::set_block_settings($uid, $block_name, $desabled);
+
+  /*if(array_key_exists('block_desabled', $form_state['input']) ){
+    $desabled = (int)$form_state['input']['block_desabled'];
+    _weds_blocks_set_block_settings($uid, $block_name, $desabled);
+  }*/
+}

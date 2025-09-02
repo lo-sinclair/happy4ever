@@ -1,0 +1,27 @@
+weds.wedspage:
+  path: '/weds'
+  defaults:
+    _controller: '\Drupal\weds\Controller\WedsController::content'
+  requirements:
+    _permission: 'access content'
+
+weds.register:
+  path: '/weds/register'
+  defaults:
+    _controller: '\Drupal\weds\Controller\WedsRegisterController::content'
+  requirements:
+    _permission: 'access content'
+
+weds.edit:
+  path: '/weds/{user}/edit/{item}'
+  defaults:
+    _controller: '\Drupal\weds\Controller\WedsEditController::content'
+    _title_callback: '\Drupal\weds\Controller\WedsEditController::getTitle'
+    item: 'account'
+  options:
+    parameters:
+      user:
+        type: entity:user
+  requirements:
+    #_role: 'client + administrator'
+    _custom_access: '\Drupal\weds\Controller\WedsEditController::access'

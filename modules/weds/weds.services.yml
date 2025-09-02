@@ -1,0 +1,16 @@
+services:
+  theme.negotiator.weds_themes:
+    class: Drupal\weds\Theme\WedsThemes
+    arguments: ['@path.matcher']
+    tags:
+      - { name: theme_negotiator, priority: -40 }
+
+  weds.route_subscriber:
+    class: Drupal\weds\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  weds.event_subscriber:
+    class: Drupal\weds\EventSubscriber\WedsSubscriber
+    tags:
+      - {name: event_subscriber}

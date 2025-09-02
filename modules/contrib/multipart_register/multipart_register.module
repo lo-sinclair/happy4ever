@@ -1,0 +1,11 @@
+<?php
+/**
+ * Implements hook_entity_type_build().
+ */
+function multipart_register_entity_type_alter(array &$entity_types) {
+  /** @var $entity_types \Drupal\Core\Entity\EntityTypeInterface[] */
+  $entity_types['user']
+    ->setFormClass('weds_register_step0', 'Drupal\multipart_register\Form\SimpleRegisterForm');
+  $entity_types['user']
+    ->setFormClass('weds_register_step1', 'Drupal\multipart_register\Form\AdditionalDetailsForm');
+}

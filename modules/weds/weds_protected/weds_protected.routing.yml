@@ -1,0 +1,24 @@
+weds_protected.canonical:
+  path: '/user/{user}/wellcome/{key}'
+  defaults:
+    _controller: '\Drupal\weds_protected\Controller\WedsProtectedController::contentUserCanononical'
+    item: 'account'
+  options:
+    parameters:
+      user:
+        type: entity:user
+  requirements:
+    _permission: 'access content'
+
+
+weds_protected.subdomain:
+  path: '/weds/subdomain/{domain}/p/{key}'
+  defaults:
+    _controller: '\Drupal\weds_protected\Controller\WedsProtectedController::contentUserSubdomain'
+    user: 0
+  options:
+    parameters:
+      user:   
+        type: entity:user
+  requirements:
+    _permission: 'access content'

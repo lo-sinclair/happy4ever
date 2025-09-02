@@ -1,0 +1,45 @@
+global-css:
+  version: 1.x
+  css:
+    theme:
+      http://fonts.googleapis.com/css?family=Quicksand:300,400,700: { type: external }
+      http://fonts.googleapis.com/css?family=Playfair+Display:400,700,400italic,700italic: { type: external }
+      http://fonts.googleapis.com/css?family=Great+Vibes: { type: external }
+      css/grid.css: {}
+      css/magnific-popup.css: {}
+      css/font-awesome.min.css: {}
+      css/animate.min.css: {}
+      css/flaticon.css: {}
+      css/style.css: {}
+      css/custom.css: {}
+      css/julia.css: {}
+      /modules/weds/css/weds-site.css: {}
+      css/colors/default.css: {}
+global-js:
+  version: 1.x
+  js:
+    js/modernizr.js: {}
+    js/device.min.js: {}
+    js/imagesloaded.pkgd.js: {}
+    js/SmoothScroll.js: {}
+    js/isotope.js: {}
+    js/jquery.isotope.sloppy-masonry.min.js: {}
+    js/jquery.parallax.min.js: {}
+    js/jquery.scrollTo.js: {}
+    js/waypoints.min.js: {}
+    js/jquery.mb.YTPlayer.js: {}
+    js/jquery.magnific-popup.min.js: {}
+    js/wow.min.js: {}
+    js/retina.min.js: {}
+    js/jquery.soc-share.js: {}
+    js/custom.js: {}
+jquery:
+  header: true
+  remote: https://github.com/jquery/jquery
+  version: "2.2.0"
+  license:
+    name: MIT
+    url: https://github.com/jquery/jquery/blob/2.2.0/LICENSE.txt
+    gpl-compatible: true
+  js:
+    js/jquery-2.2.0.min.js: { minified: true, weight: -30 }

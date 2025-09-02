@@ -1,0 +1,29 @@
+weds_vip.start_premium:
+  path: '/start-premium'
+  defaults:
+    _controller: '\Drupal\weds_vip\Controller\WedsVipController::contentStartPremium'
+  requirements:
+    _permission: 'access content'
+
+weds_vip.get_vip:
+  path: '/weds/get-vip'
+  defaults:
+    _controller: '\Drupal\weds_vip\Controller\WedsVipController::contentGetVip'
+  requirements:
+    _permission: 'access content'    
+
+weds_vip.ya_response:
+  path: '/weds/ya/response'
+  defaults:
+    _controller: '\Drupal\weds_vip\Controller\WedsVipController::yaResponse'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+
+weds_vip.ya_success:
+  path: '/weds/ya/success'
+  defaults:
+    _controller: '\Drupal\weds_vip\Controller\WedsVipController::yaSuccess'
+  requirements:
+    _permission: 'access content'  
+  

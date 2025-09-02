@@ -1,0 +1,33 @@
+name: Happy Red 
+description: HW Red. 
+type: theme 
+core: 8.x 
+package: Weds
+show: 1
+vip: 0
+libraries: 
+  - hw_red/global-css 
+  - hw_red/global-js
+  - hw_red/jquery
+stylesheets-remove: 
+  - core/assets/vendor/normalize-css/normalize.css 
+  - core/modules/system/css/system.module.css 
+  - core/modules/system/css/system.theme.css 
+  - core/modules/views/css/views.module.css 
+regions:
+  highlighted: 'Highlighted' 
+  help: 'Help'
+  dropdownlogin: 'Dropdown login'
+  weds_home: 'Weds Home'
+  weds_about: 'Weds About'
+  weds_event: 'Weds Event'
+  weds_program: 'Weds Program'
+  weds_photoalbum: 'Weds Photoalbum'
+  weds_story: 'Weds Story'
+  weds_rsvp: 'Weds RSVP'
+  weds_seating: 'Weds Seating'
+  weds_dresscode: 'Weds Drescccode'
+
+libraries-override:
+  # Replace an entire library.
+  core/jquery: hw_red/jquery

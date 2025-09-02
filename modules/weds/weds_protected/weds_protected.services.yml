@@ -1,0 +1,5 @@
+services:
+  weds_protected.route_subscriber:
+    class: Drupal\weds_protected\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber, priority: -120  }

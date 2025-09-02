@@ -1,0 +1,39 @@
+framework:
+  css:
+    theme:
+      #css/bootstrap.min.css: {}
+      css/overrides.css: {}
+      css/font-awesome.min.css: {}
+      css/prettyPhoto.css: {}
+      css/icons.css: {}
+      css/main.css: {}
+      css/animate.css: {}
+      css/yummi-loader.css: {}
+      css/styleswitcher.css: {}
+      fonts/font-awesome/css/font-awesome.min.css: {}
+      css/style.css: {}
+      css/custom.css: {}
+      css/julia.css: {}
+      
+  js:
+    js/modernizr-2.6.2-respond-1.1.0.min.js: {}
+    #js/jquery-ui.js: {}
+    js/jquery.queryloader2.js: {}
+    #js/bootstrap.min.js: {}
+    js/jquery-migrate-3.0.0.min.js: {}
+    js/jquery.touchSwipe.min.js: {}
+    js/jquery.prettyPhoto.js: {}
+    js/waypoints.min.js: {}
+    js/jquery.stellar.min.js: {}
+    js/masonry.pkgd.min.js: {}
+    #js/SmoothScroll.js: {}
+    #js/jquery.suggestions.min.js: {} 
+    js/main.js: {}
+    js/styleswitcher.js: {}
+
+# jquery-custom:
+#   js:
+#     js/jquery-1.12.4.min.js: { minified: true, weight: -20 }
+
+
+

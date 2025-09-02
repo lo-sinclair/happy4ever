@@ -1,0 +1,47 @@
+<?php
+use Drupal\Core\Render\Element;
+
+function hw_red_preprocess_page(&$variables) {
+    $options = $variables['seating_link']['#url']->getOptions();
+	array_push($options['attributes']['class'], 'btn', 'btn-theme-colored');
+	$variables['seating_link']['#url']->setOptions($options);
+}
+/**
+ * @file
+ * template.php
+ */
+
+
+/**
+ * Override or insert variables into the page template.
+ */
+function marriage_preprocess_page(&$vars) {
+  //dsm($vars);
+}
+
+function marriage_form_alter(&$form, &$form_state, $form_id) {  
+	 if ($form_id == 'webform_submission_rsvp_1_add_form' || $form_id == 'webform_submission_rsvp_2_add_form') {
+
+	 	$form['#after_build'][] = '_marriage_webform_after_build'; 
+	 }
+}
+
+function _marriage_webform_after_build ($form, &$form_state) {
+	/*foreach (Element::children($form['submitted']['event_list'])as $el) {
+
+		//$form['submitted']['event_list'][$i]['#attributes']['class'][] = 'form_checkbox';
+	    $form['submitted']['event_list'][$el]['#prefix'] = '<div class="form_row_rsvp">';
+	    $form['submitted']['event_list'][$el]['#suffix'] = '</div>';
+	    
+  	}*/
+	return $form;
+}
+
+/*function marriage_preprocess_input(&$variables) {
+  $element = $variables['element'];
+  if ($element['#type'] == 'submit') {
+    array_push($variables['attributes']['class'], 'btn', 'btn-theme-colored');    
+  }
+}
+function marriage_preprocess_form_element(&$variables) {}
+function marriage_preprocess_form_element_label(&$variables) {}*/

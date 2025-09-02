@@ -1,0 +1,15 @@
+<?php
+
+function hw_lavander_preprocess_page(&$variables) {
+	$options = $variables['seating_link']['#url']->getOptions();
+	array_push($options['attributes']['class'], 'btn', 'btn-theme-colored', 'btn-long-text', 'btn-lg', 'btn-flat');
+	$variables['seating_link']['#url']->setOptions($options);
+}
+
+function hw_lavander_preprocess_input(&$variables) {
+  $element = $variables['element'];
+  if ($element['#type'] == 'submit') {
+    array_push($variables['attributes']['class'], 'btn', 'btn-colored', 'btn-theme-colored');    
+  }
+}
+function hw_lavander_preprocess_form_element(&$variables) {}   

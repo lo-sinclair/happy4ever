@@ -1,0 +1,65 @@
+<?php
+use Drupal\weds_blocks\WedsBlocks;
+use Drupal\weds\Weds;
+use Drupal\weds\WedsClientMenu;
+
+/**
+ * Implements hook_theme().
+ */
+function weds_client_toolbar_theme() {
+  return array(
+   'weds_client_toolbar' => array(
+        'variables' => array('toolbar_menu_list' => array()),
+        'template' => 'weds-client-toolbar',
+    ),
+    'weds_client_share' => array(
+        'variables' => array(),
+        'template' => 'weds-client-share',
+    ),
+  );
+}
+
+
+function weds_client_toolbar_page_bottom(array &$page_bottom) {
+
+  if ( !Weds::is_wedding_site()) {
+    return;
+  }
+  if ( !Weds::check_owner()) {
+    return;
+  }
+
+  $edit_data = Weds::weds_edit_data();
+  $client_toolbar_list_link = Array();
+  $user = \Drupal::currentUser();
+
+  $toolbar_menu_list_all = WedsClientMenu::get_client_menu_list($user->id());
+  $toolbar_menu_list = [];
+  if (!in_array('vip', $user->getRoles())) {
+    foreach ($toolbar_menu_list_all as $item) {
+      if($item['vip'] != 1 ) {
+        $toolbar_menu_list[] = $item;
+      }
+    }
+  }
+  else {
+    $toolbar_menu_list = $toolbar_menu_list_all;
+  }
+
+  $page_bottom['#attached']['library'][] = 'weds_client_toolbar/weds-client-toolbar';
+  $page_bottom['weds_client_toolbar'] = [
+    '#toolbar_menu_list' => $toolbar_menu_list,
+    '#theme' => 'weds_client_toolbar',
+  ];
+  $page_bottom['weds_client_share'] = [
+      //'#toolbar_menu_list' => $toolbar_menu_list,
+      '#theme' => 'weds_client_share',
+  ];
+  $current_path = \Drupal::service('path.current')->getPath();
+
+  foreach ($toolbar_menu_list as $item) {
+    $item['link']['#url']->setAbsolute();
+    $item['link']['#url']->setOption('query', array('destination' => $current_path));
+  }
+}
+

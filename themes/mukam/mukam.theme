@@ -1,0 +1,116 @@
+<?php
+
+/**
+ * @file
+ * Bootstrap sub-theme.
+ *
+ * Place your custom PHP code in this file.
+ */
+use Drupal\user\Entity\User;
+use Drupal\Core\Url;
+use Drupal\Core\Link;
+use Drupal\Core\Menu\MenuTreeParameters;
+use Drupal\weds\Weds;
+
+function mukam_theme() {
+  return array(
+    'mukam_menu_account' => array(
+      'variables' => array(
+        'items' => NULL,
+      ),
+      'template' => 'mukam-menu-account',
+    ),
+  );
+}
+
+function mukam_preprocess_page(&$variables) {
+  $variables['site_name'] = \Drupal::config('system.site')->get('name');
+  $variables['logopath'] = '/' . drupal_get_path('theme','mukam') . '/logo.png';
+ 
+  $gb_title = false;
+  $gbaccount = false;
+ 
+  $account = Weds::weds_user();
+
+  if($account && in_array('client', $account->getRoles())){
+  	$gbaccount = new stdClass();
+  	$gbaccount->confirm_registr = $account->field_weds_client_status->value;
+  	$gbaccount->groom_name = $account->field_groom_name->value;
+    $gbaccount->bride_name = $account->field_bride_name->value;
+    $gbaccount->site_url = Weds::get_wedding_site_url($account->id());
+    $gbaccount->admin_url = Weds::get_admin_url($account->id()); 
+  }
+  $variables['gbaccount'] = $gbaccount;
+
+  $menu_tree = \Drupal::menuTree();
+
+  $menu_tree_parameters = new MenuTreeParameters();
+  $tree = \Drupal::menuTree()->load('account', $menu_tree_parameters);
+  $tree_array = \Drupal::menuTree()->build($tree);
+  
+
+  $items = $tree_array['#items'];
+  //Пункты для клиента
+  $account = User::load(\Drupal::currentUser()->id());
+  if(in_array('client', $account->getRoles())){
+    if(Drupal::routeMatch()->getRouteName() !== 'weds.edit') {
+      $items = ['weds.edit' => [
+        'title' => 'Управление',
+        'url' => Url::fromUri('internal:/weds/'.$account->id().'/edit'),
+        'below' => [],
+      ]] + $items;
+    }
+    $items = ['weds.site' => [
+      'title' => 'Наш сайт',
+      'url' => Weds::get_wedding_site_url($account->id()),
+      'below' => [],
+    ]] + $items;
+
+    
+  }
+  //Пункты для прочих
+  else {
+    $title = 'Создать сайт';
+    if(in_array('client_registry', $account->getRoles()))
+      $title = 'Продолжить регистрацию';
+
+    $items = ['weds.edit' => [
+      'title' => $title,
+      'url' => Url::fromUri('internal:/weds/register'),
+      'below' => [],
+    ]] + $items;
+  }
+
+  $tree_array['#items'] = $items;
+
+  $tree_array['#theme'] = 'mukam_menu_account';
+  $variables['secondary_nav'] = drupal_render($tree_array);
+
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function mukam_preprocess_menu__account(&$variables) {
+  $account = User::load(\Drupal::currentUser()->id());
+  if(in_array('client', $account->getRoles())){
+    $items = &$variables['items'];
+    $items = ['weds.site' => [
+      'title' => 'Наш сайт',
+      'url' => Url::fromUri('internal:/user/'.$account->id().'/edit'),
+      'below' => [],
+    ]] + $items;
+
+    if(Drupal::routeMatch()->getRouteName() !== 'weds.edit') {
+      $items = ['weds.edit' => [
+        'title' => 'Управление',
+        'url' => Url::fromUri('internal:/weds/'.$account->id().'/edit'),
+        'below' => [],
+      ]] + $items;
+    }
+    //$items['menu_link_content:acecc5dd-320e-424a-965c-067f55639d8b']['attributes'].addClass('our_site');
+
+    //ksm($items['menu_link_content:acecc5dd-320e-424a-965c-067f55639d8b']['attributes']);
+  }
+
+}

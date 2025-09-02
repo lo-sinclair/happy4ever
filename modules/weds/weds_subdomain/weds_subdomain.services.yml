@@ -1,0 +1,18 @@
+services:
+  weds_subdomain.path_processor:
+    class: Drupal\weds_subdomain\PathProcessor\WedsSubdomainPathProcessor
+    tags:
+      - { name: path_processor_inbound, priority: 100 }
+      - { name: path_processor_outbound, priority: -100 }
+    arguments: ['@weds_subdomain.manager']
+
+  weds_subdomain.manager:
+    class: Drupal\weds_subdomain\WedsSubdomainManager
+    #arguments: ['@entity_type.manager']
+
+
+  theme.negotiator.weds_subdomain_themes:
+    class: Drupal\weds_subdomain\Theme\WedsSubdomainThemes
+    arguments: ['@path.matcher']
+    tags:
+      - { name: theme_negotiator, priority: -42 }

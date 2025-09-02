@@ -1,0 +1,41 @@
+<?php
+
+ /* 
+ * Implements hook_schema()
+ */
+function weds_schema() {
+  $schema['weds_theme_settings'] = array(
+    'fields' => array(
+      'uid' => array(
+          'description' => 'User id',
+          'type' => 'int',
+          'size' => 'medium',
+          'not null' => TRUE,
+          'default' => 0,
+      ),
+      'theme' => array(
+          'description' => 'Theme name',
+          'type' => 'varchar',
+          'length' => 100,
+          'not null' => TRUE,
+      ),
+      'settings' => array(
+        'type' => 'blob',
+        'not null' => TRUE,
+        'size' => 'big',
+        'translatable' => TRUE,
+      ),
+    ),
+    'primary key' => array('uid', 'theme'),
+  );
+  
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function weds_uninstall() {
+  # Remove table
+  \Drupal::state()->delete('weds_blocks.weds_theme_settings');
+}

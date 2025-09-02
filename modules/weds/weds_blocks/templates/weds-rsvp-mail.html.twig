@@ -1,0 +1,23 @@
+
+<p>
+<strong>Фамилия Имя: </strong> {{ values.guest_name }}
+</p>
+
+<p>
+<strong>Кличество гостей: </strong> {{ values.guest_qt }}
+</p>
+
+<p>
+<strong>События: </strong> <br>
+	{% for event in values.event_select %}
+		&nbsp;&nbsp;&nbsp;&nbsp;{{ event }}<br>
+	{% endfor %}
+</p>
+
+<p>
+<strong>Сообщение: </strong> {{ values.guest_message }}
+</p>
+
+<p>
+<strong>Нужен номер в гостинице: </strong> {{ values.guest_hotel }}
+</p>

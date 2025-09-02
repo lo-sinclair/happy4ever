@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @return mixed
+ * Implements hook_schema()
+ */
+function weds_subdomain_schema() {
+  $schema['weds_subdomain'] = array(
+    'fields' => array(                        
+      'uid' => array(
+          'description' => 'User id',
+          'type' => 'int',
+          'size' => 'medium',
+          'not null' => TRUE,
+          'default' => 0,
+      ),
+      'domain' => array(
+          'description' => 'Domain name',
+          'type' => 'varchar',
+          'length' => 100,
+          'not null' => TRUE,
+      ),
+    ),
+    'primary key' => array('uid'),
+  );
+
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function weds_subdomain_uninstall() {
+  # Remove table
+  //\Drupal::state()->delete('weds_subdomain.weds_subdomain');
+}

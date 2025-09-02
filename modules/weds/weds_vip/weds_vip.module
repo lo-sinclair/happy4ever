@@ -1,0 +1,143 @@
+<?php
+use \Drupal\Core\Form\FormStateInterface;
+use Drupal\weds\Weds;
+use Drupal\Core\Url;
+use Drupal\Core\Link;
+//use Drupal\weds_subdomain\WedsSubdomainManager;
+
+
+
+/*
+ * Implementation of hook_page_attachments()
+ */
+function weds_vip_page_attachments(array &$attachments) {
+  $attachments['#attached']['library'][] = 'weds_vip/weds-vip';
+}
+
+/**
+ * Implements hook_theme().
+ */
+function weds_vip_theme() {
+  return array(
+   'weds_vip_ya_block' => array(
+        'variables' => array(
+        	'uid' => NULL,
+        	'success_url' => NULL,
+        ),
+        'template' => 'block--weds-vip-ya',
+    )
+  );
+}
+
+function weds_vip_form_weds_edit_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $edit_data = Weds::weds_edit_data();
+
+  $edit_item = $form_state->get('edit_item');
+
+  if (isset($edit_data[$edit_item])) {
+    $vip_fields = isset($edit_data[$edit_item]['vip_fields']) ? $edit_data[$edit_item]['vip_fields'] : Array();
+
+    $route_match = \Drupal::service('current_route_match');
+    $user = $route_match->getParameter('user');
+    if ( !in_array('vip', $user->getRoles()) )
+     $form['#attached']['library'][] = 'weds_vip/weds_vip';
+
+    foreach ($vip_fields as $vip_field) {
+      
+      //$form[$vip_field]['#access'] = TRUE;
+      if ( !in_array('vip', $user->getRoles()) ){
+
+        $link = '<a href="/weds/get-vip" class="use-ajax" data-dialog-type="modal"> </a>';
+        $btn = '<a href="/weds/get-vip" class="use-ajax" data-dialog-type="modal"><span class="buton b_asset buton-mini buton-2">Хочу!</span></a>';
+        $premium_info = '<div class="weds-vip-field-get-vip">'
+                        . '<div class="notice">'
+                          . 'Эта возможность доступна для'
+                          . '<div class="gold">PREMIUM' . $link . '</div>'
+                        . '</div>'
+                        . '<div class="premium">' . $btn . '</div>'
+                      .'</div>';
+        if($form[$vip_field]['#type'] == 'fieldset'){
+          $form[$vip_field]['#attributes']['class'] = array('weds-vip-field');
+          $form[$vip_field]['premium_info'] = array(
+            '#type' => 'markup',
+            '#markup' => $premium_info,
+            
+          );
+        }
+        else{
+          $class = 'weds-vip-' . str_replace('_', '-', $vip_field);
+        
+          $form[$vip_field]['#prefix'] = '<div class="weds-vip-field ' . $class . '">';
+          $form[$vip_field]['#suffix'] = $premium_info;
+
+          $form[$vip_field]['#suffix'] .= '</div>';
+
+        }
+        $form[$vip_field]['#disabled'] = TRUE; 
+
+
+        //Филдсеты Field Group
+        if ( isset($form['#fieldgroups'])  ) {
+          foreach($form['#fieldgroups'] as $k=>$group){
+            if( in_array($vip_field, $group->children)) {
+              $classes = explode(' ', $form['#fieldgroups'][$k]->format_settings['classes']);
+              $classes[] = 'weds-vip-group-fieldset';
+              $form['#fieldgroups'][$k]->format_settings['classes'] = implode(' ', $classes);
+            }
+          } 
+        }
+
+        //ksm($form);
+
+      //$link = '<a href="/weds/get-vip" class="use-ajax" data-dialog-type="modal">Помощь в модальном окне</a>';
+      }
+
+    }
+  }
+}
+
+/*
+* Implementation of hook_form_ID_alter()
+*/
+function weds_vip_form_weds_wizard_alter(&$form, FormStateInterface $form_state, $form_id){
+  $form = _weds_vip_prepare_register_form($form, $form_state);
+}
+
+
+function _weds_vip_prepare_register_form($form, $form_state) {
+  $user = \Drupal\user\Entity\User::load(\Drupal::currentUser()->id());
+    $step = $user->get('field_weds_client_step')->value;
+  
+  if(isset($_GET['premium']) ||  in_array('vip', $user->getRoles()) ) {
+
+    if($step==1) {
+
+      if (!in_array('vip', $user->getRoles())) {
+        $block = \Drupal::service('plugin.manager.block')
+        ->createInstance('weds_premium_checkout')
+        ->build();
+        $form['field_checkout'] = array(
+          '#type' => 'markup',
+          'markup' => $block,
+        );
+        if ($step == 1) $form['buttons']['next']['#access'] = FALSE;
+      }
+      else {
+        $markup = '<center><h3>Спасибо за оплату!</h3>
+          <p>Теперь ваш аккаунт в статусе Premium.<br>
+          Вам станут достуны все Premium функции.<br>
+          Для этого заполните оставшиеся шаги регистрации<br>
+          и оставайтесь с нами!</p></center>';
+          $form['field_checkout'] = array(
+            '#type' => 'markup',
+            '#markup' => $markup,
+          );
+      }
+
+    }
+
+  }
+  return $form;
+}
+
+//<a href="/weds/get-vip" class="use-ajax" data-dialog-type="modal">Помощь в модальном окне</a>

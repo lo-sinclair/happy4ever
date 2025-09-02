@@ -1,0 +1,18 @@
+<?php
+use Drupal\Core\Render\Element;
+
+
+/**
+ * Override or insert variables into the page template.
+ */
+function yes_preprocess_page(&$vars) {
+  //dsm($vars);
+}
+
+function yes_form_alter(&$form, &$form_state, $form_id) {  
+	 if ($form_id == 'webform_submission_rsvp_1_add_form') {
+	 	$form['actions']['submit']['#value'] = 'Хочу присоединиться →';
+	 }
+}
+
+

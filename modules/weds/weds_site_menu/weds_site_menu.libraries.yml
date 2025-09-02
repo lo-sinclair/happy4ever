@@ -1,0 +1,5 @@
+weds-site-menu:
+  version: 1.x
+  css:
+    theme:
+      css/weds-site-menu.css: {}

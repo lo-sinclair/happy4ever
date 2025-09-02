@@ -1,0 +1,323 @@
+<?php
+use Drupal\weds_blocks\WedsBlocks;
+use Drupal\weds\Weds;
+use \Drupal\Core\Form\FormStateInterface;
+use Drupal\webform\WebformSubmissionInterface;
+use \Symfony\Component\HttpFoundation\RedirectResponse;
+use Drupal\Core\Url;
+
+
+/**
+ * Implements hook_entity_type_build().
+ */
+function weds_entity_type_alter(array &$entity_types) {
+  /** @var $entity_types \Drupal\Core\Entity\EntityTypeInterface[] */
+  $entity_types['user']
+    ->setFormClass('weds_register_step0', 'Drupal\weds\Form\WedsRegisterForm');
+  $entity_types['user']
+    ->setFormClass('weds_register_step1', 'Drupal\weds\Form\WedsRegisterContinueForm');
+  $entity_types['user']
+    ->setFormClass('weds_register_step2', 'Drupal\weds\Form\WedsRegisterContinueForm');
+  $entity_types['user']
+    ->setFormClass('weds_register_step3', 'Drupal\weds\Form\WedsRegisterContinueForm');
+  $entity_types['user']
+    ->setFormClass('weds_register_step4', 'Drupal\weds\Form\WedsRegisterContinueForm');
+  $entity_types['user']
+    ->setFormClass('weds_register_finish', 'Drupal\weds\Form\WedsRegisterFinishForm');
+  $entity_types['user']
+    ->setFormClass('weds_register_vip', 'Drupal\weds\Form\WedsRegisterContinueForm'); 
+
+  $entity_types['user']
+    ->setFormClass('weds_edit_account', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_site', 'Drupal\weds\Form\WedsEditForm');  
+  $entity_types['user']
+    ->setFormClass('weds_edit_about', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']   
+    ->setFormClass('weds_edit_event', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_program', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_story', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_event', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_seating', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_photoalbum', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_rsvp', 'Drupal\weds\Form\WedsEditForm');
+  $entity_types['user']
+    ->setFormClass('weds_edit_dresscode', 'Drupal\weds\Form\WedsEditForm');  
+
+}
+
+
+
+/**
+ * Implements hook_user_login().
+ */
+function weds_user_login($account) {
+  if(in_array('client', $account->getRoles())){
+    $url = '/weds/' . $account->id() . '/edit';
+    $response = new RedirectResponse('weds/'.$account->id().'/edit');
+    $response = new Symfony\Component\HttpFoundation\RedirectResponse($url);
+    $response->send();
+  }
+  if(in_array('client_registry', $account->getRoles())){
+    $url = '/weds/register';
+    $response = new Symfony\Component\HttpFoundation\RedirectResponse($url);
+    $response->send();
+  }
+  return;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function weds_theme() {
+  return array(
+   'weds_client_menu_block' => array(
+        'variables' => array('client_menu_list' => array()),
+        'template' => 'block--weds-client-menu',
+    ),
+    'weds_choose_theme' => array(
+      'variables' => [
+        'theme_name' => NULL,
+        'choose_theme_url' => NULL,
+        'back_url' => NULL,
+        'premium' => NULL,
+       ],
+      'template' => 'weds-choose-theme',
+    ),
+  );
+}
+
+/*
+ * Implementation of hook_preprocess_page()
+ */
+function weds_preprocess_html(&$vars) { 
+  if( Weds::is_wedding_site() ) {
+    $user = Weds::weds_user();
+    $block_data = WedsBlocks::weds_blocks_data();
+    $block_vars = WedsBlocks::block_vars($block_data['weds_about_block']['fields'], $user);
+    $vars['head_title']['name'] = 'Скоро свадьба: '. $block_vars['#bride_name'] . ' и ' . $block_vars['#groom_name'] . ' - Happy4ever';
+  }
+}
+
+
+/*
+ * Implementation of hook_preprocess_page()
+ */
+function weds_preprocess_page(&$vars) { 
+  //ksm($_SERVER);
+  //$route_match = \Drupal::service('current_route_match');
+  //ksm($route_match);
+
+  if( Weds::is_wedding_site() ) {
+    $route_match = \Drupal::service('current_route_match');
+
+    $user = Weds::weds_user();
+    $uid = Weds::weds_user()->id();
+    $theme = \Drupal::service('theme.manager')->getActiveTheme()->getName();
+    $vars += Weds::theme_vars($theme, $uid);  
+
+    $block_data = WedsBlocks::weds_blocks_data();
+    $block_vars = WedsBlocks::block_vars($block_data['weds_about_block']['fields'], $user);
+
+    foreach ($block_vars as $key => $value) {
+      $vars['weds'][str_replace('#', '', $key)]  = $value;
+    }
+    //$variables['#attached']['library'][] = 'weds/weds_site';
+  }
+}
+
+
+
+/*
+* Implements hook_page_bottom().
+*/
+function weds_page_bottom(array &$page_bottom) {
+
+  if(isset($_GET['preview']) && isset($_GET['theme'])) {
+    $theme_name = $_GET['theme'];
+
+    $user = \Drupal::currentUser();
+
+    if ( !in_array('client', $user->getRoles()) ) {
+      $choose_theme_url =  Url::fromUri('internal:/weds/register')->setAbsolute($absolute = true); 
+    }
+    else {
+      $choose_theme_url =  Url::fromUri('internal:/weds/'.$user->id().'/edit/weds_site')->setAbsolute($absolute = true); 
+    }
+
+    $theme_handler = \Drupal::service('theme_handler');
+    $list_themes = $theme_handler->listInfo(); 
+    $premium = FALSE;
+    if(isset($list_themes[$theme_name]->info['vip']) && $list_themes[$theme_name]->info['vip'] == 1){
+      if ( !in_array('vip', $user->getRoles()) ) {
+        $premium = TRUE;
+      }
+    }
+
+    $back_url = Url::fromRoute('<front>', [], ['absolute' => TRUE]);
+
+    $twig = \Drupal::service('twig');
+    $template = $twig->loadTemplate(drupal_get_path('module', 'weds') . '/templates/weds-choose-theme.html.twig');
+    $html = $template->render([
+      'theme_name'=>$theme_name, 
+      'choose_theme_url' => $choose_theme_url, 
+      'premium' => $premium,
+      'back_url' => $back_url,
+    ]);
+
+    $page_bottom['choose_theme'] = array(
+          '#weight' => 25, 
+          '#markup' => $html,
+      );
+
+    $page_bottom['#attached']['library'][] = 'weds/weds_choose_theme';
+
+  }
+
+
+  /*$params = drupal_get_query_parameters();
+    if(isset($params['preview']) && isset($params['theme'])) {
+      $theme_name = $params['theme'];
+
+      global $user;
+      if(!in_array('client', $user->roles)) {
+        $choose_theme_url = url('weds/register', array('absolute' => TRUE));
+      }
+      else {
+        $choose_theme_url = url('weds/'.$user->uid.'/edit/weds_site', array('absolute' => TRUE)) ;
+      }
+
+      $list_themes = list_themes();
+      $premium = FALSE;
+      if(isset($list_themes[$theme_name]->info['vip']) && $list_themes[$theme_name]->info['vip'] == 1){
+        if ( !in_array('vip', $user->roles) ) {
+          $premium = TRUE;
+        }
+      }
+
+      $page['page_bottom']['choose_theme'] = array(
+          '#weight' => 25, 
+          '#markup' => theme('weds_choose_theme', array('theme_name'=>$theme_name, 'choose_theme_url' => $choose_theme_url, 'premium'=>$premium)),
+      );
+
+      $path = drupal_get_path('module', 'weds');
+      $page['page_bottom']['choose_theme']['#attached'] = array();
+
+      $attached = &$page['page_bottom']['choose_theme']['#attached'];
+      $options = array('every_page' => TRUE);
+      $attached['css'][$path.'/css/choose-theme.css'] = $options;
+    }*/
+
+
+
+}
+
+/*
+* Implements hook_form_alter().
+*/
+function weds_form_alter(&$form, &$form_state, $form_id) {
+  if($form_id == 'weds_edit_form') {
+    
+  }
+
+  if($form_id == 'weds_wizard') {
+    //$form['actions']['submit']['#submit'][]= '_weds_theme_first_set_settings_submit';
+    //ksm($form_state->getValue('field_theme'));
+  }
+}
+
+
+function weds_form_weds_edit_form_alter(&$form, FormStateInterface $form_state, $form_id) {}
+
+
+
+
+function _weds_theme_first_set_settings_submit (array $form, FormStateInterface $form_state){
+  if($form_state->hasValue('field_theme')){
+    $theme =  $form_state->getValue('field_theme')[0]['value'];
+    $uid = \Drupal::currentUser()->id();
+
+    $weds_theme_settings = Weds::get_theme_settings($uid, $theme);
+    if(empty($weds_theme_settings)){
+        $theme_settings = \Drupal::config($theme . '.settings')->get();
+    }
+  }
+}
+
+
+function _weds_theme_settings_submit (array $form, FormStateInterface $form_state){
+
+  if (!isset($form['weds_client'])) return;
+  $theme_setings = Array();
+  foreach ( $form['weds_client'] as $k => $element ){   
+    if (substr($k, 0, 1) != '#' && isset($element['#type']) && $element['#type']!='hidden'){  
+        $theme_setings_fields[]=$k;  
+
+      if ( $form_state->getValue($k) ) {
+        $theme_setings[$k] = $form_state->getValue($k);
+      }
+     }    
+  }
+
+  //if(empty($theme_setings)) return;
+  $uid = \Drupal::currentUser()->id();
+  $theme =  $form_state->getValue('field_theme')[0]['value'];
+  Weds::set_theme_settings($uid, $theme, $theme_setings);
+
+  $theme_path = drupal_get_path('theme', $theme);
+  $filename = $theme_path . '/theme-settings.php';
+
+  if (file_exists($filename)) {
+    require_once $filename;    
+
+    // Call theme-specific settings.
+    // Примемить фунцию, которая устанавливает сатус файла 1
+    $function = '_' . $theme . '_form_system_theme_settings_submit';
+    if (function_exists($function)) {
+      $function($form, $form_state);
+      }
+  }
+
+ /* if (!isset($form['weds_client'])) return;
+  $theme_setings = Array();
+  foreach ( $form['weds_client'] as $k => $element ){   
+    if (substr($k, 0, 1) != '#' && isset($element['#type']) && $element['#type']!='hidden'){  
+        $theme_setings_fields[]=$k;  
+
+      if ( isset($form_state['values'][$k]) ) {
+        $theme_setings[$k] = $form_state['values'][$k];
+      }
+        
+     }    
+  }
+  if(empty($theme_setings)) return;
+
+  $uid = $form['#user']->uid;
+  $theme = $form['#user']->field_theme['und'][0];
+
+  _weds_set_theme_settings($uid, $theme, $theme_setings);
+
+  if( isset($form_state['theme_settings_files']) ){
+    $settings_files = $form_state['theme_settings_files'];
+    foreach($settings_files as $file_set){
+      if(isset($form_state['input'][$file_set])){
+        $fid = $form_state['input'][$file_set]['fid'];
+        $file = file_load($fid);
+        if ($file && $file->status == 0) {
+          $file->status = FILE_STATUS_PERMANENT;
+          file_save($file);
+          file_usage_add($file, $theme, 'theme', 1);
+        }
+      }
+    }
+  }*/
+
+  // serialize
+  
+}

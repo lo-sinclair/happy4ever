@@ -1,0 +1,70 @@
+<?php
+use Drupal\weds\Weds;
+use Drupal\weds_protected\WedsProtected;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Link;
+
+
+function weds_protected_form_weds_edit_form_alter(&$form, FormStateInterface $form_state, $form_id)  {
+  $edit_item = $form_state->get('edit_item');
+  $uid = Weds::weds_user()->id();
+  $enabled = WedsProtected::get_enabled($uid);
+
+  if($edit_item == 'weds_site') {
+    $form['weds_protected'] = array(
+        '#type' => 'fieldset',
+        '#title' => 'Засекретить сайт',
+        '#collapsible' => TRUE,
+        '#collapsed' => FALSE,
+        '#weight' => 90,
+     );
+
+    $form['weds_protected']['protected_key_enabled'] = array(
+      '#type' => 'checkbox',
+      '#title' => 'Вход на сайт по секретной ссылке',
+      '#description' => 'Выбирая этот пункт, вы получите уникальную ссылку, по которой попасть на ваш сайт смогут только те, с кем вы ею поделитесь.',
+      '#default_value' => $enabled,
+    );
+
+    $site_key = WedsProtected::get_site_key($uid);
+    if($enabled && $site_key) {
+      $url_string = Weds::get_wedding_site_url($uid);
+      //$link = Link::fromTextAndUrl('', $url->toString());
+
+      $form['weds_protected']['protected_site_url'] = array(
+        '#type' => 'textfield',
+        '#title' => 'Ссылка на сайт',
+        //'#disabled' => TRUE,
+        '#default_value' => $url_string,
+      );
+
+      $form['weds_protected']['change_site_key'] = array(
+        '#type' => 'submit',
+        '#value' => t('Изменить'),
+        '#submit' => array('_weds_protected_change_site_key_submit'),
+      );
+    }
+    $form['actions']['submit']['#submit'][] = '_weds_protected_settings_submit';
+  }
+}
+
+function _weds_protected_settings_submit($form, &$form_state){
+  $uid = Weds::weds_user()->id();
+  $enabled = $form_state->getValue('protected_key_enabled');
+  if(is_null($enabled)) $enabled = 0;
+  if(!$enabled) $enabled = 0;
+
+  WedsProtected::set_settings($uid, $enabled);
+
+  if(!($site_key = WedsProtected::get_site_key($uid)) && $enabled ) {
+    WedsProtected::set_site_key($uid);
+  }
+}
+
+function _weds_protected_change_site_key_submit ($form, &$form_state){
+  $uid = \Drupal::currentUser()->id();
+  WedsProtected::set_site_key($uid);
+}
+
+//if (\Drupal::moduleHandler()->moduleExists('devel')) {}

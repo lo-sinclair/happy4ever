@@ -1,0 +1,15 @@
+multipart_register.weds_register_step0:
+  path: '/register'
+  defaults:
+    _entity_form: 'user.weds_register_step0'
+    _title: 'User Registration'
+  requirements:
+    _permission: 'access content'
+
+multipart_register.weds_register_step1:
+  path: '/additional-details'
+  defaults:
+    _entity_form: 'user.weds_register_step1'
+    _title: 'Additional Details'
+  requirements:
+    _user_is_logged_in: 'TRUE'

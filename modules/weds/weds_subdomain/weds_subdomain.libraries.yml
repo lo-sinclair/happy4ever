@@ -1,0 +1,10 @@
+weds-subdomain:
+  version: 1.x
+  css:
+    base:
+      css/weds-subdomain.css: {}
+  js:
+    js/weds-subdomain.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupalSettings

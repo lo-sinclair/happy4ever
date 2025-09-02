@@ -1,0 +1,100 @@
+<?php
+use Drupal\weds\Weds;
+use \Drupal\Core\Form\FormStateInterface;
+//use Drupal\weds_subdomain\WedsSubdomainManager;
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function weds_subdomain_preprocess_html(&$variables) {
+  /** @var \Drupal\micro_site\SiteNegotiatorInterface $negotiator */
+  //$weds_subdomain = \Drupal::service('weds_subdomain.manager');
+  /** @var \Drupal\micro_site\Entity\SiteInterface $site */
+  
+  /*if ($site = $negotiator->getActiveSite()) {
+    $variables['attributes']['class'][] = 'site--entity';
+    $variables['attributes']['class'][] = 'site--type--' . Html::cleanCssIdentifier($site->bundle());
+    $variables['attributes']['class'][] = 'site--' . $site->id();
+  }*/
+}
+
+/*
+ * Implementation of hook_preprocess_page()
+ */
+function weds_subdomain_preprocess_page(&$vars) {
+  
+}
+
+
+/*
+ * Implementation of hook_form_formID_alter()
+ */
+function weds_subdomain_form_weds_wizard_alter(&$form, FormStateInterface $form_state, $form_id)  {
+  $uid = \Drupal::currentUser()->id();
+  $user = \Drupal::entityTypeManager()
+	->getStorage('user')
+	->load($uid);
+	if(!empty($user->get('field_weds_client_step')->getValue())
+      && !empty($user->get('field_weds_client_step')->getValue()[0]) ) {
+
+		$step = $user->get('field_weds_client_step')->getValue()[0]['value'];
+		if( $step == 2 ) {
+		    $form = _weds_subdomain_prepare_form($form);
+		  }
+	}
+}
+
+/*
+ * Implementation of hook_form_formID_alter()
+ */
+function weds_subdomain_form_weds_edit_form_alter(&$form, FormStateInterface $form_state, $form_id)  {
+  $edit_item = $form_state->get('edit_item');
+  if($edit_item == 'weds_site') {
+    $form = _weds_subdomain_prepare_form($form);
+  }
+}
+
+function _weds_subdomain_prepare_form($form) {
+	$uid = Weds::weds_user()->id();
+	$subdomain = \Drupal::service('weds_subdomain.manager');
+	$domain = $subdomain->get_user_domain($uid);
+
+  $url = '.happy4ever.ru';
+	$form['weds_subdomain'] = array(
+        '#type' => 'textfield',
+        '#title' => 'Адрес сайта',
+        '#collapsible' => TRUE,
+        '#collapsed' => FALSE,
+        '#weight' => -1,
+        '#required' => TRUE,
+        '#default_value' => $domain,
+        '#description' => 'Самый простой и удобный вариант – это ваши имена. 
+                          Просто запомнить и всем понятно. Также в качестве адреса 
+                          сайта можно указать, например, дату предстоящего торжества.',
+     );
+    $form['#attached']['library'][] ='weds_subdomain/weds-subdomain';
+    $form['#attached']['drupalSettings']['weds_subdomain']['uid'] = $uid;
+
+
+    $form['actions']['submit']['#submit'][] = '_weds_subdomain_submit';
+
+    return $form;
+}
+
+function weds_subdomain_preprocess_form_element(&$variables) {
+
+  if(isset($variables['element']['#name']) && $variables['element']['#name'] == 'weds_subdomain'){
+
+    $url = '.happy4ever.ru';
+    $variables['element']['#children'] .= '<div id="weds-subdomain-suffix" class="weds-subdomain-suffix"><strong>'.$url.'</strong></div>';
+   
+    $variables['children'] = $variables['children']->create($variables['element']['#children'] . '<strong></strong>');
+  }
+}  
+
+function _weds_subdomain_submit($form, &$form_state){
+	$subdomain = \Drupal::service('weds_subdomain.manager');
+	$uid = Weds::weds_user()->id();
+	$domain = $form_state->getValue('weds_subdomain');
+	$subdomain->set_user_domain($uid, $domain);
+}

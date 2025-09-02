@@ -1,0 +1,11 @@
+<div class="menu-widget">
+
+<h4>Настройки</h4>
+<ul>
+{% for item in client_menu_list %} 		
+	<li class="{{ item.class }}">
+	{{ item.link }}
+	</li>	
+{% endfor %}
+</ul>
+</div>

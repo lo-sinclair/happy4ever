@@ -1,0 +1,22 @@
+
+<div class="start-premium">
+    <h3>Оплата премиум-аккаунта</h3>
+    <form method="POST" action="https://money.yandex.ru/quickpay/confirm.xml">
+        <input type="hidden" name="receiver" value="4100176544265">
+        <input type="hidden" name="short-dest" value="Happy4Ever: Оплата Премиум-аккаунта">
+        <input type="hidden" name="label" value="{{ uid }}">
+        <input type="hidden" name="quickpay-form" value="shop">
+        <input type="hidden" name="targets" value="Happy4Ever: Оплата Премиум-аккаунта">
+        <input type="hidden" name="sum" value="300" data-type="number">
+        <input type="hidden" name="need-fio" value="false">
+        <input type="hidden" name="need-email" value="false">
+        <input type="hidden" name="need-phone" value="false">
+        <input type="hidden" name="need-address" value="false">
+        <input type="hidden" name="successURL" value="{{ success_url }}">
+        <div><label><input type="radio" name="paymentType" value="PC">Яндекс.Деньгами</label></div>
+        <div><label><input type="radio" name="paymentType" value="AC">Банковской картой</label></div>
+        <input type="submit" value="Оплатить" class="buton b_inherit buton-2 buton-mini">
+    </form>
+</div>
+
+<!-- Оплата временно недоступна. -->

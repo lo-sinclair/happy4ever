@@ -1,0 +1,32 @@
+<form{{ attributes }}>
+	{{ form.form_build_id }}
+	{{ form.form_token }}
+	{{ form.form_id }}
+  <div class="container smaller">
+    <div class="row">
+            <div class="notification"></div>
+            <div class="column six">
+                <label>Имя</label>
+                {{ form.guest_name }}
+            </div>
+            <div class="column six">
+                <label>События</label>
+                {{ form.event_select }}
+            </div>
+            <div class="column six">
+                <label>Гостей</label>
+                {{ form.guest_qt }}
+            </div>
+            <div class="column six">
+                <label>Сообщение</label>
+                {{ form.guest_message }}
+            </div>
+            <div class="column six">
+                {{ form.guest_hotel }}
+            </div>
+            <div class="clearfix"></div>
+                {{ form.actions.submit }}
+            <div class="clearfix"></div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,32 @@
+global-css:
+  version: 1.x
+  css:
+    theme:
+      font-awesome/css/font-awesome.min.css: {}
+      css/style.css: {}
+      prettyphoto/prettyPhoto.css: {}
+      https://fonts.googleapis.com/css?family=Ovo: { type: external }
+      https://fonts.googleapis.com/css?family=Great+Vibes: { type: external }
+      css/custom.css: {}
+      css/julia.css: {}
+      modules/weds/css/weds-site.css: {}
+global-js:
+  version: 1.x
+  js:
+    js/jquery-plugin-collection.js: {}
+    js/twitter/jquery.tweet.js: {}
+    js/jquery.flexslider-min.js: {}
+    js/jquery.prettyPhoto.js: {}
+    js/custom.quicksand.js: {}
+    js/menu.js: {}
+    js/custom.js: {}
+jquery:
+  header: true
+  remote: https://github.com/jquery/jquery
+  version: "2.2.0"
+  license:
+    name: MIT
+    url: https://github.com/jquery/jquery/blob/2.2.0/LICENSE.txt
+    gpl-compatible: true
+  js:
+    js/jquery-2.2.0.min.js: { minified: true, weight: -30 }

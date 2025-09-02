@@ -1,0 +1,120 @@
+<?php
+use Drupal\user\Entity\User;
+use Drupal\field_collection\Entity\FieldCollectionItem;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Link;
+use Drupal\Component\Serialization\Json;
+use Drupal\weds\Weds;
+use Drupal\weds_blocks\WedsBlocks;
+
+
+/*
+ * Implementation of hook_preprocess_page()
+ */
+function weds_features_preprocess_page(&$vars) {
+  //if( Weds::is_wedding_site() ){
+  if($user = Weds::weds_user()) {
+    $link = _weds_features_seating_link();
+    $vars['seating_link'] = $link->toRenderable();
+  }
+  //}
+}
+
+/*
+ * Implementation of hook_page_attachments()
+ */
+function weds_features_page_attachments(array &$attachments) {
+  if( Weds::is_wedding_site() ){
+    $attachments['#attached']['library'][] = 'core/drupal.dialog.ajax';
+  }
+}
+
+function _weds_features_seating_link() {
+
+  if($user = Weds::weds_user()) {
+    $uid = $user->id();
+    $href = '/weds/'.$uid.'/feature/seating';
+    $url = Url::fromUri('internal:'.$href);
+    $link_options = 
+      [
+        'attributes' => [
+          'class' => ['use-ajax', 'button-rsvp'],
+          'data-dialog-type' => 'modal',
+          'data-dialog-options' => Json::encode([
+            'width' => '80%',
+            'height' => '80%',
+          ]),
+        ]
+      ];
+    $link = Link::fromTextAndUrl('Посмотреть рассадку гостей по столам', $url);
+    $link->getUrl()->setOptions($link_options);
+    return $link;
+  }
+  return false;
+}
+
+function weds_features_webform_element_alter(array &$element, \Drupal\Core\Form\FormStateInterface $form_state, array $context) {
+    if (isset($element['#webform_id']) && 
+        ($element['#webform_id'] === 'rsvp_1--event_select' || $element['#webform_id'] === 'rsvp_2--event_checkbox') ) {
+
+      $route_match = \Drupal::service('current_route_match');
+      if( Weds::is_wedding_site() ){
+        $user = Weds::weds_user();
+        foreach ($user->field_program->getValue() as $event) {
+          $collection = FieldCollectionItem::load( $event['value']);
+          if(!empty($collection->get('field_event_title')->getValue())) {
+            $title = $collection->get('field_event_title')->getValue()[0]['value'];
+            $element['#options'][] = $title;
+          }
+        }
+      }
+    }
+}
+
+function weds_features_form_weds_edit_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $link = _weds_features_seating_link();
+
+  $edit_item = $form_state->get('edit_item');
+  $block_name = $edit_item . '_block';
+  
+  $route_match = \Drupal::service('current_route_match');
+  $uid = $route_match->getParameter('user')->Id();
+
+  if($edit_item == 'weds_seating'){
+    $form['field_seating']['#suffix'] = '<div>' . $link->toString()->getGeneratedLink() . '</div>';
+    $form['block_desabled']['#access'] = false;
+    $desabled = WedsBlocks::get_block_status($uid, 'weds_seating_block');
+
+    if ($desabled == NULL) $desabled = 0;
+
+    $form['feachure_seating_show'] = array(
+      '#type' => 'checkbox',
+      '#title' => 'Показывать на сайте',
+      '#description' => 'Кнопка на вашем свадебном сайте', 
+      '#default_value' => (int)!($desabled),
+      '#weight' => 100,
+    );
+   
+    $form['actions']['submit']['#submit'][] = 'weds_features_submit';
+    foreach ($form['field_seating']['widget'] as $i=>$seat) {
+      if (is_numeric($i)) {
+        $form['field_seating']['widget'][$i]['#prefix'] = '<h4> Стол ' . ($i+1) . '</h4>';
+      }
+    }
+  }
+}
+
+function weds_features_submit(array $form, FormStateInterface $form_state){
+  $block_name = $form_state->get('edit_item') . '_block';
+  $route_match = \Drupal::service('current_route_match');
+  $uid = $route_match->getParameter('user')->Id();
+
+
+  $desabled = (int)!$form_state->getValue('feachure_seating_show');  
+  WedsBlocks::set_block_settings($uid, $block_name, $desabled);
+}
+
+
+
+// $link = ctools_modal_text_button('Посмотреть рассадку гостей по столам', 'weds/'.arg(1).'/feature/seating/nojs', 'Посмотреть Столы!', 'ctools-modal-weds-features-popup-style btn btn-long-text btn-lg btn-dark btn-flat btn-theme-colored');

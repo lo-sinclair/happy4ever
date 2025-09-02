@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * @return mixed
+ * Implements hook_schema()
+ */
+function weds_protected_schema() {
+  $schema['weds_protected_keys'] = array(
+    'fields' => array(                        
+      'uid' => array(
+          'description' => 'User id',
+          'type' => 'int',
+          'size' => 'medium',
+          'not null' => TRUE,
+          'default' => 0,
+      ),
+      'site_key' => array(
+          'description' => 'Block name',
+          'type' => 'varchar',
+          'length' => 100,
+          'not null' => TRUE,
+      ),
+    ),
+    'primary key' => array('uid'),
+  );
+  
+  $schema['weds_protected_settings'] = array(
+    'fields' => array(                        
+      'uid' => array(
+          'description' => 'User id',
+          'type' => 'int',
+          'size' => 'medium',
+          'not null' => TRUE,
+          'default' => 0,
+      ),
+      'enabled' => array(
+          'description' => 'enabled',
+          'type' => 'int',
+          'size' => 'tiny',
+          'not null' => FALSE,
+          'default' => 0,
+      ),
+    ),
+    'primary key' => array('uid'),
+  );
+
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function weds_protected_uninstall() {
+  # Remove table
+  \Drupal::state()->delete('weds_protected.weds_protected_keys', 'weds_protected.weds_protected_settings');
+}

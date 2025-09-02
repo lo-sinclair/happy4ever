@@ -1,0 +1,15 @@
+weds.subdomain:
+  path: '/weds/subdomain/{domain}'
+  defaults:
+    _controller: '\Drupal\weds_subdomain\Controller\WedsSubdomainController::contentSubdomain'
+  requirements:
+    _permission: 'access content'
+
+
+weds.subdomain.validate:
+  path: '/weds/subdomain/validate'
+  defaults:
+    _controller: '\Drupal\weds_subdomain\Controller\WedsSubdomainController:js_validate'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'

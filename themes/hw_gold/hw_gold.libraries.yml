@@ -1,0 +1,42 @@
+global-css:
+  version: 1.x
+  css:
+    theme:
+      css/bootstrap.min.css: {}
+      css/jquery-ui.min.css: {}
+      css/animate.css: {}
+      css/css-plugin-collections.css: {}
+      css/menuzord-skins/menuzord-bottom-trace.css: {}
+      css/style-main.css: {}
+      css/colors/theme-skin-brown.css: {}
+      css/preloader.css: {}
+      css/custom-bootstrap-margin-padding.css: {}
+      css/responsive.css: {}
+      css/style-main-dark.css: {}
+      css/style.css: {}
+      css/custom.css: {}
+      css/julia.css: {}
+      js/revolution-slider/css/settings.css: {}
+      js/revolution-slider/css/layers.css: {}
+      js/revolution-slider/css/navigation.css: {}
+      /modules/weds/css/weds-site.css: {}
+
+global-js:
+  version: 1.x
+  js: 
+    #js/jquery-ui.min.js: {}
+    js/bootstrap.min.js: {}
+    js/jquery-plugin-collection.js: {}
+    js/revolution-slider/js/jquery.themepunch.tools.min.js: {}
+    js/revolution-slider/js/jquery.themepunch.revolution.min.js: {}
+    js/custom.js: {}
+jquery:
+  header: true
+  remote: https://github.com/jquery/jquery
+  version: "2.2.4"
+  license:
+    name: MIT
+    url: https://github.com/jquery/jquery/blob/2.2.4/LICENSE.txt
+    gpl-compatible: true
+  js:
+    js/jquery-2.2.0.min.js: { minified: true, weight: -30 } 
